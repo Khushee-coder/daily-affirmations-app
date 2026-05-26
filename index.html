@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a1a1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Affirm" />
+  <meta name="description" content="Daily affirmations for a mindful life" />
+  <title>Affirm — Daily Affirmations</title>
+
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- Fonts: DM Serif Display for quotes, DM Sans for UI -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/cards.css" />
+  <link rel="stylesheet" href="css/panels.css" />
+  <link rel="stylesheet" href="css/onboarding.css" />
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════
+       SPLASH SCREEN
+  ═══════════════════════════════════════ -->
+  <div id="splash" class="splash">
+    <div class="splash-glow"></div>
+    <div class="splash-content">
+      <div class="splash-mark">✦</div>
+      <h1 class="splash-title">Affirm</h1>
+      <p class="splash-sub">your daily practice</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       ONBOARDING SCREEN
+  ═══════════════════════════════════════ -->
+  <div id="onboarding" class="screen hidden">
+    <div class="ob-bg"></div>
+    <div class="ob-content">
+
+      <div class="ob-top">
+        <div class="ob-mark">✦</div>
+        <h2 class="ob-title">What do you want<br/>to <em>work on?</em></h2>
+        <p class="ob-desc">Choose your focus areas. We'll build your personal affirmation practice around them.</p>
+      </div>
+
+      <div class="ob-categories" id="obCategories">
+        <!-- Injected by app.js -->
+      </div>
+
+      <div class="ob-bottom">
+        <p class="ob-hint">Select at least one</p>
+        <button class="btn-primary" id="startBtn" disabled>Begin my practice</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       MAIN APP SCREEN
+  ═══════════════════════════════════════ -->
+  <div id="app" class="screen hidden">
+
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <span class="brand-mark">✦</span>
+        <span class="brand-name">Affirm</span>
+      </div>
+      <div class="topbar-actions">
+        <!-- Streak pill -->
+        <button class="streak-pill" id="streakPill" aria-label="Your streak">
+          <span class="streak-flame">🔥</span>
+          <span class="streak-num" id="streakNum">0</span>
+        </button>
+        <!-- Favorites -->
+        <button class="icon-btn" id="openFavBtn" aria-label="Favorites">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+        <!-- Settings -->
+        <button class="icon-btn" id="openSettingsBtn" aria-label="Settings">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Category tab bar -->
+    <div class="tab-bar-wrap">
+      <div class="tab-bar" id="tabBar">
+        <!-- Injected by app.js -->
+      </div>
+    </div>
+
+    <!-- Card area -->
+    <main class="card-area">
+      <div class="card-stack" id="cardStack">
+        <!-- Cards injected by cards.js -->
+      </div>
+
+      <!-- Swipe hint (fades after first swipe) -->
+      <div class="swipe-hint" id="swipeHint">
+        <div class="hint-inner">
+          <span class="hint-arrow">←</span>
+          <span class="hint-text">swipe to explore</span>
+          <span class="hint-arrow">→</span>
+        </div>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="action-row" id="actionRow">
+        <button class="action-btn" id="prevBtn" aria-label="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <button class="action-btn action-btn--heart" id="favToggleBtn" aria-label="Save to favorites">
+          <svg id="heartIcon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+          </svg>
+        </button>
+
+        <button class="action-btn" id="shareBtn" aria-label="Share">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+          </svg>
+        </button>
+
+        <button class="action-btn" id="nextBtn" aria-label="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       FAVORITES PANEL
+  ═══════════════════════════════════════ -->
+  <div id="favPanel" class="bottom-panel hidden">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <h3 class="panel-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#D3968C" stroke="#D3968C" stroke-width="1.5" stroke-linecap="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        Favorites
+      </h3>
+      <button class="close-btn" id="closeFavBtn">✕</button>
+    </div>
+    <div class="panel-body" id="favList">
+      <!-- Injected by app.js -->
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       SETTINGS PANEL
+  ═══════════════════════════════════════ -->
+  <div id="settingsPanel" class="bottom-panel hidden">
+    <div class="panel-handle"></div>
+    <div class="panel-header">
+      <h3 class="panel-title">Settings</h3>
+      <button class="close-btn" id="closeSettingsBtn">✕</button>
+    </div>
+    <div class="panel-body">
+
+      <!-- Streak section -->
+      <div class="settings-block">
+        <p class="settings-label">Your Streak</p>
+        <div class="streak-display">
+          <div class="streak-big">
+            <span class="streak-big-flame">🔥</span>
+            <span class="streak-big-num" id="streakBigNum">0</span>
+          </div>
+          <p class="streak-desc">days in a row</p>
+          <p class="streak-best">Personal best: <strong id="streakBest">0</strong> days</p>
+          <!-- 7-day dot calendar -->
+          <div class="week-dots" id="weekDots"></div>
+        </div>
+      </div>
+
+      <!-- Categories section -->
+      <div class="settings-block">
+        <p class="settings-label">My Categories</p>
+        <div class="ob-categories ob-categories--small" id="settingsCategories"></div>
+      </div>
+
+      <!-- Reminder section -->
+      <div class="settings-block">
+        <p class="settings-label">Daily Reminder</p>
+        <div class="settings-row">
+          <span class="settings-row-label">Morning reminder</span>
+          <button class="toggle-btn" id="notifToggle" data-on="false">
+            <div class="toggle-track">
+              <div class="toggle-thumb"></div>
+            </div>
+          </button>
+        </div>
+        <div class="time-row hidden" id="timeRow">
+          <span class="settings-row-label">Time</span>
+          <input type="time" id="reminderTime" value="08:00" class="time-input" />
+        </div>
+      </div>
+
+      <!-- Danger zone -->
+      <div class="settings-block">
+        <button class="btn-ghost-danger" id="resetBtn">Reset all data</button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Backdrop overlay -->
+  <div id="overlay" class="overlay hidden"></div>
+
+  <!-- Toast notification -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Scripts — order matters -->
+  <script src="js/data.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/streak.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>

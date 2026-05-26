@@ -1,0 +1,198 @@
+/* ═══════════════════════════════════════════════
+   AFFIRM — onboarding.css
+   First-run category selection screen
+═══════════════════════════════════════════════ */
+
+/* ── Onboarding Screen ── */
+#onboarding {
+  background: var(--bg);
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+#onboarding::-webkit-scrollbar { display: none; }
+
+/* Ambient background */
+.ob-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(131,153,88,0.18) 0%, transparent 55%),
+    radial-gradient(ellipse at 80% 85%, rgba(16,86,102,0.25) 0%, transparent 55%),
+    radial-gradient(ellipse at 60% 40%, rgba(211,150,140,0.10) 0%, transparent 50%);
+  z-index: 0;
+}
+
+.ob-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  padding: calc(var(--safe-top) + 48px) 24px calc(var(--safe-bottom) + 32px);
+}
+
+/* ── Top section ── */
+.ob-top {
+  text-align: center;
+  margin-bottom: 36px;
+  animation: fadeUp 0.6s var(--ease-spring) both;
+}
+
+.ob-mark {
+  font-size: 28px;
+  color: var(--moss-green);
+  margin-bottom: 16px;
+  display: block;
+}
+
+.ob-title {
+  font-family: 'DM Serif Display', serif;
+  font-size: clamp(28px, 7vw, 36px);
+  line-height: 1.2;
+  color: var(--beige);
+  margin-bottom: 14px;
+}
+
+.ob-title em {
+  color: var(--rosy);
+  font-style: italic;
+}
+
+.ob-desc {
+  font-size: 15px;
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.65;
+  max-width: 300px;
+  margin: 0 auto;
+}
+
+/* ── Category grid ── */
+.ob-categories {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.6s var(--ease-spring) 0.1s both;
+}
+
+/* Compact version used in settings */
+.ob-categories--small {
+  gap: 10px;
+  margin-bottom: 0;
+  animation: none;
+}
+
+/* Category tile */
+.ob-tile {
+  position: relative;
+  border-radius: var(--r-lg);
+  padding: 20px 16px;
+  cursor: pointer;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  backdrop-filter: blur(10px);
+  transition: transform 0.25s var(--ease-spring), border-color 0.25s, background 0.25s, box-shadow 0.25s;
+  text-align: left;
+  overflow: hidden;
+}
+
+.ob-tile:active { transform: scale(0.95); }
+
+/* Selected state */
+.ob-tile.selected {
+  border-color: transparent;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+}
+
+.ob-tile.selected .ob-tile-check {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Category-specific selected backgrounds */
+.ob-tile.selected[data-cat="confidence"] {
+  background: linear-gradient(135deg, rgba(16,86,102,0.6), rgba(131,153,88,0.3));
+  border-color: rgba(131,153,88,0.5);
+}
+.ob-tile.selected[data-cat="gratitude"] {
+  background: linear-gradient(135deg, rgba(131,153,88,0.5), rgba(16,86,102,0.25));
+  border-color: rgba(131,153,88,0.6);
+}
+.ob-tile.selected[data-cat="love"] {
+  background: linear-gradient(135deg, rgba(211,150,140,0.4), rgba(90,42,30,0.4));
+  border-color: rgba(211,150,140,0.5);
+}
+.ob-tile.selected[data-cat="health"] {
+  background: linear-gradient(135deg, rgba(16,86,102,0.5), rgba(131,153,88,0.25));
+  border-color: rgba(91,168,160,0.5);
+}
+.ob-tile.selected[data-cat="calm"] {
+  background: linear-gradient(135deg, rgba(16,86,102,0.55), rgba(58,42,30,0.3));
+  border-color: rgba(106,154,176,0.5);
+}
+.ob-tile.selected[data-cat="success"] {
+  background: linear-gradient(135deg, rgba(196,162,74,0.3), rgba(131,153,88,0.25));
+  border-color: rgba(196,162,74,0.5);
+}
+
+/* Tile emoji */
+.ob-tile-emoji {
+  font-size: 28px;
+  display: block;
+  margin-bottom: 10px;
+  line-height: 1;
+}
+
+/* Tile name */
+.ob-tile-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--beige);
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* Tile description */
+.ob-tile-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 300;
+  line-height: 1.4;
+}
+
+/* Checkmark badge */
+.ob-tile-check {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--moss-green);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--bg);
+  font-weight: 700;
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.25s var(--ease-spring), transform 0.25s var(--ease-spring);
+}
+
+/* ── Bottom section ── */
+.ob-bottom {
+  margin-top: auto;
+  animation: fadeUp 0.6s var(--ease-spring) 0.2s both;
+}
+
+.ob-hint {
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+  letter-spacing: 0.3px;
+}
