@@ -79,7 +79,7 @@ const Notifications = (() => {
     const text = affirmations[Math.floor(Math.random() * affirmations.length)];
 
     try {
-      new Notification('Affirm ✦', {
+      new Notification('Aura ✦', {
         body: text,
         icon: 'icons/icon-192.png',
         badge: 'icons/icon-192.png',

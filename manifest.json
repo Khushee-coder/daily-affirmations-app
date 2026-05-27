@@ -1,6 +1,6 @@
 {
-  "name": "Affirm — Daily Affirmations",
-  "short_name": "Affirm",
+  "name": "Aura — Daily Affirmations",
+  "short_name": "Aura",
   "description": "Daily affirmations for a mindful life",
   "start_url": "./index.html",
   "display": "standalone",

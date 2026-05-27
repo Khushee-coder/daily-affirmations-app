@@ -1,66 +1,60 @@
 // ═══════════════════════════════════════════════
-// AFFIRM — streak.js
-// Streak calculation and 7-day calendar dots
+// AFFIRM — streak.js  (FIXED)
+// Correct consecutive-day calculation + dot order
 // ═══════════════════════════════════════════════
 
 const Streak = (() => {
 
-  // ── Calculate current streak ──────────────────
-  // A streak = consecutive days ending today (or yesterday)
   function calculate() {
     const dates = State.getStreakDates();
-    if (dates.length === 0) return 0;
+    if (!dates.length) return 0;
 
-    // Sort descending
-    const sorted = [...new Set(dates)].sort().reverse();
+    const unique = [...new Set(dates)].sort().reverse();
     const today  = todayStr();
+    const yest   = daysAgo(1);
 
-    // Streak must include today or yesterday to be "active"
-    if (sorted[0] !== today && sorted[0] !== yesterday()) return 0;
+    // Streak must touch today or yesterday to be active
+    if (unique[0] !== today && unique[0] !== yest) return 0;
 
     let streak = 0;
-    let check  = sorted[0] === today ? today : yesterday();
+    let expect = unique[0];
 
-    for (const d of sorted) {
-      if (d === check) {
+    for (const d of unique) {
+      if (d === expect) {
         streak++;
-        check = prevDay(check);
-      } else if (d < check) {
+        expect = prevDay(expect);
+      } else {
         break;
       }
     }
-
     return streak;
   }
 
-  // ── Record today's visit and update best ──────
   function recordAndUpdate() {
     State.recordToday();
     const current = calculate();
-    const best    = State.getStreakBest();
-    if (current > best) {
-      State.setStreakBest(current);
-    }
+    if (current > State.getStreakBest()) State.setStreakBest(current);
     return current;
   }
 
-  // ── Render the 7-day dot row ──────────────────
+  // ── 7-day dot row (Mon–Sun ending today) ─────
   function renderWeekDots() {
     const container = document.getElementById('weekDots');
     if (!container) return;
 
     const dates    = new Set(State.getStreakDates());
     const today    = todayStr();
+    // Day labels in order Sun=0…Sat=6
     const dayNames = ['S','M','T','W','T','F','S'];
-    const days     = [];
 
-    // Build last 7 days oldest → newest
+    // Build last 7 days oldest→newest
+    const days = [];
     for (let i = 6; i >= 0; i--) {
-      const d     = daysAgo(i);
-      const jsDay = new Date(d + 'T00:00:00').getDay(); // 0=Sun
+      const d   = daysAgo(i);
+      const dow = new Date(d + 'T12:00:00').getDay(); // use noon to avoid DST edge
       days.push({
         dateStr: d,
-        label:   dayNames[jsDay],
+        label:   dayNames[dow],
         active:  dates.has(d),
         isToday: d === today,
       });
@@ -76,16 +70,13 @@ const Streak = (() => {
     `).join('');
   }
 
-  // ── Update all streak UI ──────────────────────
   function updateUI() {
     const current = calculate();
     const best    = State.getStreakBest();
 
-    // Top bar pill
     const pill = document.getElementById('streakNum');
     if (pill) pill.textContent = current;
 
-    // Settings panel
     const bigNum = document.getElementById('streakBigNum');
     if (bigNum) bigNum.textContent = current;
 
@@ -103,22 +94,12 @@ const Streak = (() => {
     return d.toISOString().split('T')[0];
   }
 
-  function yesterday() {
-    return daysAgo(1);
-  }
-
   function prevDay(dateStr) {
-    const d = new Date(dateStr + 'T00:00:00');
+    const d = new Date(dateStr + 'T12:00:00');
     d.setDate(d.getDate() - 1);
     return d.toISOString().split('T')[0];
   }
 
-  // ── Public API ───────────────────────────────
-  return {
-    calculate,
-    recordAndUpdate,
-    updateUI,
-    renderWeekDots,
-  };
+  return { calculate, recordAndUpdate, updateUI, renderWeekDots };
 
 })();

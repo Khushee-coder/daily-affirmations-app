@@ -1,87 +1,83 @@
 // ═══════════════════════════════════════════════
-// AFFIRM — cards.js
-// Card rendering, swipe gesture, stack management
+// AFFIRM — cards.js  (FULL REBUILD)
+// Clean transitions — no text overlap
 // ═══════════════════════════════════════════════
 
 const Cards = (() => {
 
-  // ── State ────────────────────────────────────
-  let currentCategory = null;
-  let deck            = [];   // array of affirmation objects for active category
-  let currentIndex    = 0;    // index of the top card in deck
-  let isAnimating     = false;
+  let deck         = [];
+  let currentIndex = 0;
+  let catId        = null;
+  let isAnimating  = false;
 
-  // ── DOM refs ─────────────────────────────────
-  const stack   = () => document.getElementById('cardStack');
-  const hint    = () => document.getElementById('swipeHint');
-  const favBtn  = () => document.getElementById('favToggleBtn');
-  const heartEl = () => document.getElementById('heartIcon');
+  const stackEl  = () => document.getElementById('cardStack');
+  const hintEl   = () => document.getElementById('swipeHint');
+  const favBtnEl = () => document.getElementById('favToggleBtn');
 
-  // ── Public: load a category ──────────────────
+  // ── Load a category ──────────────────────────
   function loadCategory(categoryId) {
-    currentCategory = categoryId;
-    // Restore saved index for this category
-    currentIndex = State.getCardIndex(categoryId);
-    deck = getAffirmationsByCategory(categoryId);
-
-    // Shuffle for freshness (but keep index-based navigation)
-    // We do a seeded shuffle based on the date so same day = same order
-    deck = shuffleForToday(deck, categoryId);
-
+    catId        = categoryId;
+    deck         = shuffleForToday(getAffirmationsByCategory(categoryId), categoryId);
+    currentIndex = State.getCardIndex(categoryId) % Math.max(deck.length, 1);
+    isAnimating  = false;
     render();
     updateFavButton();
   }
 
-  // ── Render top 3 cards ───────────────────────
+  // ── Load an arbitrary deck (for "All" tab) ───
+  function loadDeck(affirmations, deckId) {
+    catId        = deckId;
+    deck         = shuffleForToday(affirmations, deckId);
+    currentIndex = 0;
+    isAnimating  = false;
+    render();
+    updateFavButton();
+  }
+
+  // ── Render the 3-card stack ──────────────────
   function render() {
-    const el = stack();
+    const el = stackEl();
     el.innerHTML = '';
 
-    if (deck.length === 0) {
+    if (!deck.length) {
       el.innerHTML = `
         <div class="card-empty">
-          <div class="card-empty-icon">🌿</div>
-          <p class="card-empty-text">No affirmations for<br/>this category yet.</p>
+          <div class="card-empty-icon">🌸</div>
+          <p class="card-empty-text">No affirmations here yet.<br/>Select more categories in Settings.</p>
         </div>`;
       return;
     }
 
-    // Wrap index
     const total = deck.length;
-    const idx0  = currentIndex % total;
-    const idx1  = (currentIndex + 1) % total;
-    const idx2  = (currentIndex + 2) % total;
+    const i0 = currentIndex % total;
+    const i1 = (currentIndex + 1) % total;
+    const i2 = (currentIndex + 2) % total;
 
-    // Build 3 cards, back to front
-    const card2 = buildCard(deck[idx2], 'card--behind-2');
-    const card1 = buildCard(deck[idx1], 'card--behind-1');
-    const card0 = buildCard(deck[idx0], 'card--top');
+    // Append back→front so z-index stacking works
+    el.appendChild(buildCard(deck[i2], 'card--behind-2', i0, total));
+    el.appendChild(buildCard(deck[i1], 'card--behind-1', i0, total));
+    const topCard = buildCard(deck[i0], 'card--top', i0, total);
+    el.appendChild(topCard);
 
-    el.appendChild(card2);
-    el.appendChild(card1);
-    el.appendChild(card0);
+    attachSwipe(topCard, deck[i0]);
 
-    // Attach swipe to top card
-    attachSwipe(card0, deck[idx0]);
-
-    // Show hint if not seen yet
+    // Hint
     if (!State.getHintShown()) {
-      hint().classList.remove('hide');
+      hintEl().classList.remove('hide');
     } else {
-      hint().classList.add('hide');
+      hintEl().classList.add('hide');
     }
   }
 
-  // ── Build a single card element ──────────────
-  function buildCard(affirmation, stackClass) {
-    const el = document.createElement('div');
-    el.className = `card ${stackClass}`;
+  // ── Build one card element ───────────────────
+  function buildCard(affirmation, stackClass, topIdx, total) {
+    const el  = document.createElement('div');
+    el.className      = `card ${stackClass}`;
     el.dataset.category = affirmation.category;
-    el.dataset.id = affirmation.id;
+    el.dataset.id       = affirmation.id;
 
     const catData = CATEGORIES.find(c => c.id === affirmation.category) || {};
-    const total   = deck.length;
-    const num     = (currentIndex % total) + 1;
+    const num     = (topIdx % total) + 1;
 
     el.innerHTML = `
       <div class="card-inner">
@@ -91,204 +87,188 @@ const Cards = (() => {
         <span class="card-num">${num} / ${total}</span>
         <div class="card-like-badge">SAVE ♥</div>
         <div class="card-skip-badge">NEXT →</div>
-      </div>
-    `;
-
-    if (stackClass === 'card--top') {
-      el.classList.add('entering');
-    }
-
+      </div>`;
     return el;
   }
 
-  // ── Swipe gesture ─────────────────────────────
+  // ── Swipe gesture ────────────────────────────
   function attachSwipe(cardEl, affirmation) {
-    let startX = 0, startY = 0;
-    let currentX = 0;
-    let isDragging = false;
+    let startX = 0, startY = 0, dx = 0;
+    let dragging = false, lockAxis = false, isVertical = false;
 
     const likeBadge = cardEl.querySelector('.card-like-badge');
     const skipBadge = cardEl.querySelector('.card-skip-badge');
 
-    // Pointer events (works for both touch and mouse)
-    cardEl.addEventListener('pointerdown', onStart, { passive: true });
-    cardEl.addEventListener('pointermove', onMove, { passive: true });
-    cardEl.addEventListener('pointerup',   onEnd);
-    cardEl.addEventListener('pointercancel', onEnd);
-
-    function onStart(e) {
+    cardEl.addEventListener('pointerdown', e => {
       if (isAnimating) return;
-      startX    = e.clientX;
-      startY    = e.clientY;
-      currentX  = 0;
-      isDragging = false;
+      startX = e.clientX; startY = e.clientY;
+      dx = 0; dragging = true; lockAxis = false; isVertical = false;
+      cardEl.setPointerCapture(e.pointerId);
       cardEl.style.transition = 'none';
-    }
+    }, { passive: true });
 
-    function onMove(e) {
-      if (isAnimating) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
+    cardEl.addEventListener('pointermove', e => {
+      if (!dragging || isAnimating) return;
+      const mx = e.clientX - startX;
+      const my = e.clientY - startY;
 
-      // Ignore mostly-vertical scrolls
-      if (!isDragging && Math.abs(dy) > Math.abs(dx)) return;
+      if (!lockAxis) {
+        if (Math.abs(mx) < 5 && Math.abs(my) < 5) return;
+        lockAxis = true;
+        isVertical = Math.abs(my) > Math.abs(mx);
+      }
 
-      isDragging = true;
-      currentX = dx;
+      if (isVertical) return;
 
-      const rotate = dx * 0.08; // tilt factor
-      const liftY  = Math.abs(dx) * 0.04;
-      cardEl.style.transform = `translateX(${dx}px) rotate(${rotate}deg) translateY(-${liftY}px)`;
+      dx = mx;
+      const rot  = dx * 0.07;
+      const lift = Math.min(Math.abs(dx) * 0.03, 10);
+      cardEl.style.transform = `translateX(${dx}px) rotate(${rot}deg) translateY(-${lift}px)`;
 
-      // Show direction badges
-      const threshold = 40;
+      const threshold = 45;
       if (dx > threshold) {
-        likeBadge.style.opacity = Math.min((dx - threshold) / 60, 1);
+        likeBadge.style.opacity = Math.min((dx - threshold) / 55, 1);
         skipBadge.style.opacity = 0;
       } else if (dx < -threshold) {
-        skipBadge.style.opacity = Math.min((-dx - threshold) / 60, 1);
+        skipBadge.style.opacity = Math.min((-dx - threshold) / 55, 1);
         likeBadge.style.opacity = 0;
       } else {
         likeBadge.style.opacity = 0;
         skipBadge.style.opacity = 0;
       }
-    }
+    }, { passive: true });
 
-    function onEnd(e) {
-      if (!isDragging) return;
-      isDragging = false;
-
+    cardEl.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
       likeBadge.style.opacity = 0;
       skipBadge.style.opacity = 0;
 
-      const SWIPE_THRESHOLD = 80;
+      if (isVertical) return;
 
-      if (currentX > SWIPE_THRESHOLD) {
-        // Swipe right → save to favorites
-        flyOut(cardEl, 'right');
-        hideHint();
+      if (dx > 80) {
+        dismissCard(cardEl, 'right');
         State.addFavorite(affirmation);
-        showToast('✦ Saved to favorites');
-        advanceCard();
+        showToast('♥ Saved to favorites');
         triggerHaptic();
-
-      } else if (currentX < -SWIPE_THRESHOLD) {
-        // Swipe left → next card
-        flyOut(cardEl, 'left');
-        hideHint();
-        advanceCard();
+      } else if (dx < -80) {
+        dismissCard(cardEl, 'left');
         triggerHaptic();
-
       } else {
-        // Snap back
-        cardEl.style.transition = 'transform 0.35s var(--ease-spring)';
+        // snap back
+        cardEl.style.transition = 'transform 0.38s var(--ease-spring)';
         cardEl.style.transform  = '';
       }
-    }
+    });
+
+    cardEl.addEventListener('pointercancel', () => {
+      dragging = false;
+      cardEl.style.transition = 'transform 0.38s var(--ease-spring)';
+      cardEl.style.transform  = '';
+      likeBadge.style.opacity = 0;
+      skipBadge.style.opacity = 0;
+    });
   }
 
-  // ── Fly out animation then re-render ─────────
-  function flyOut(cardEl, direction) {
+  // ── Dismiss top card then advance ────────────
+  function dismissCard(cardEl, direction) {
+    if (isAnimating) return;
     isAnimating = true;
-    cardEl.classList.add(direction === 'left' ? 'fly-left' : 'fly-right');
+
+    hideHint();
+
+    // Fly the top card out
+    cardEl.classList.add(direction === 'left' ? 'card--fly-left' : 'card--fly-right');
+
+    // Promote the two behind cards simultaneously
+    const behind1 = stackEl().querySelector('.card--behind-1');
+    const behind2 = stackEl().querySelector('.card--behind-2');
+
+    if (behind1) {
+      behind1.style.transition = 'transform 0.42s var(--ease-spring), opacity 0.42s';
+      behind1.style.transform  = 'scale(1) translateY(0px)';
+      behind1.style.opacity    = '1';
+      behind1.style.zIndex     = '3';
+    }
+    if (behind2) {
+      behind2.style.transition = 'transform 0.42s var(--ease-spring), opacity 0.42s';
+      behind2.style.transform  = 'scale(0.94) translateY(18px)';
+      behind2.style.opacity    = '0.75';
+      behind2.style.zIndex     = '2';
+    }
+
+    // After animation completes, rebuild cleanly
     setTimeout(() => {
+      currentIndex = (currentIndex + 1) % deck.length;
+      State.setCardIndex(catId, currentIndex);
       isAnimating = false;
-    }, 450);
-  }
-
-  // ── Advance to next card ──────────────────────
-  function advanceCard() {
-    currentIndex = (currentIndex + 1) % deck.length;
-    State.setCardIndex(currentCategory, currentIndex);
-
-    // Small delay so fly animation is visible before re-render
-    setTimeout(() => {
       render();
       updateFavButton();
-    }, 260);
+    }, 420);
   }
 
-  // ── Go back to previous card ──────────────────
+  // ── Button: next ─────────────────────────────
+  function nextCard() {
+    if (isAnimating) return;
+    const top = stackEl().querySelector('.card--top');
+    if (top) dismissCard(top, 'left');
+  }
+
+  // ── Button: prev ─────────────────────────────
   function prevCard() {
     if (isAnimating) return;
     currentIndex = (currentIndex - 1 + deck.length) % deck.length;
-    State.setCardIndex(currentCategory, currentIndex);
+    State.setCardIndex(catId, currentIndex);
     render();
     updateFavButton();
   }
 
-  // ── Next card (button) ────────────────────────
-  function nextCard() {
-    if (isAnimating) return;
-    const top = stack().querySelector('.card--top');
-    if (top) {
-      flyOut(top, 'left');
-      hideHint();
-    }
-    advanceCard();
-    triggerHaptic();
-  }
-
-  // ── Update heart button state ─────────────────
-  function updateFavButton() {
-    if (deck.length === 0) return;
-    const total = deck.length;
-    const current = deck[currentIndex % total];
-    const isFav = State.isFavorite(current.id);
-
-    const btn = favBtn();
-    if (!btn) return;
-
-    if (isFav) {
-      btn.classList.add('is-fav');
-    } else {
-      btn.classList.remove('is-fav');
-    }
-  }
-
-  // ── Toggle favorite on current card ──────────
+  // ── Toggle fav on current card ───────────────
   function toggleCurrentFav() {
-    if (deck.length === 0) return;
-    const total   = deck.length;
-    const current = deck[currentIndex % total];
+    if (!deck.length) return;
+    const current = deck[currentIndex % deck.length];
     const added   = State.toggleFavorite(current);
 
-    const btn = favBtn();
+    const btn = favBtnEl();
+    if (!btn) return;
     btn.classList.toggle('is-fav', added);
-
-    // Beat animation
     btn.classList.remove('beat');
-    void btn.offsetWidth; // reflow to restart
+    void btn.offsetWidth;
     btn.classList.add('beat');
 
-    showToast(added ? '✦ Saved to favorites' : 'Removed from favorites');
+    showToast(added ? '♥ Saved to favorites' : 'Removed from favorites');
     triggerHaptic();
-    return added;
+  }
+
+  // ── Update heart button ───────────────────────
+  function updateFavButton() {
+    if (!deck.length) return;
+    const current = deck[currentIndex % deck.length];
+    const btn     = favBtnEl();
+    if (!btn) return;
+    btn.classList.toggle('is-fav', State.isFavorite(current.id));
   }
 
   // ── Get current affirmation ───────────────────
   function getCurrent() {
-    if (deck.length === 0) return null;
+    if (!deck.length) return null;
     return deck[currentIndex % deck.length];
   }
 
   // ── Helpers ───────────────────────────────────
   function hideHint() {
-    const h = hint();
+    const h = hintEl();
     if (!h) return;
     h.classList.add('hide');
     State.setHintShown();
   }
 
   function triggerHaptic() {
-    if ('vibrate' in navigator) {
-      navigator.vibrate(8);
-    }
+    if ('vibrate' in navigator) navigator.vibrate(10);
   }
 
-  // Day-seeded shuffle — same cards each day, different each new day
-  function shuffleForToday(arr, seed = '') {
-    const dateNum = parseInt(todayStr().replace(/-/g, '')) + seed.charCodeAt(0);
+  function shuffleForToday(arr, seed = 'x') {
+    const dateNum = parseInt(todayStr().replace(/-/g, '')) + (seed.charCodeAt(0) || 0);
     const copy    = [...arr];
     let s = dateNum;
     for (let i = copy.length - 1; i > 0; i--) {
@@ -299,14 +279,6 @@ const Cards = (() => {
     return copy;
   }
 
-  // ── Public API ────────────────────────────────
-  return {
-    loadCategory,
-    nextCard,
-    prevCard,
-    toggleCurrentFav,
-    updateFavButton,
-    getCurrent,
-  };
+  return { loadCategory, loadDeck, nextCard, prevCard, toggleCurrentFav, updateFavButton, getCurrent };
 
 })();

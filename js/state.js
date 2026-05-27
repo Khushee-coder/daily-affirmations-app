@@ -1,19 +1,19 @@
 // ═══════════════════════════════════════════════
-// AFFIRM — state.js
+// aura — state.js
 // Single source of truth for all persisted data.
 // Every read and write goes through these functions.
 // ═══════════════════════════════════════════════
 
 const KEYS = {
-  ONBOARDED:      'affirm_onboarded',
-  CATEGORIES:     'affirm_categories',
-  FAVORITES:      'affirm_favorites',
-  STREAK_DATES:   'affirm_streak_dates',
-  STREAK_BEST:    'affirm_streak_best',
-  NOTIF_ENABLED:  'affirm_notif_enabled',
-  NOTIF_TIME:     'affirm_notif_time',
-  CARD_INDICES:   'affirm_card_indices',
-  HINT_SHOWN:     'affirm_hint_shown',
+  ONBOARDED:      'aura_onboarded',
+  CATEGORIES:     'aura_categories',
+  FAVORITES:      'aura_favorites',
+  STREAK_DATES:   'aura_streak_dates',
+  STREAK_BEST:    'aura_streak_best',
+  NOTIF_ENABLED:  'aura_notif_enabled',
+  NOTIF_TIME:     'aura_notif_time',
+  CARD_INDICES:   'aura_card_indices',
+  HINT_SHOWN:     'aura_hint_shown',
 };
 
 // ── Helpers ──────────────────────────────────
@@ -30,7 +30,7 @@ function save(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch (e) {
-    console.warn('Affirm: could not save to localStorage', e);
+    console.warn('aura: could not save to localStorage', e);
   }
 }
 

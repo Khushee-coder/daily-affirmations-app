@@ -1,13 +1,13 @@
-# ✦ Affirm — Daily Affirmations App
+# ✦ Aura — Daily Affirmations App
 
-> A premium mobile-first affirmation app built with pure HTML, CSS & JavaScript.
+> A premium mobile-first Auraation app built with pure HTML, CSS & JavaScript.
 > Inspired by *I Am*, *Calm*, and *Motivation* apps.
 
 ---
 
 ## 📱 Live Demo
 
-**[Try it live →](https://your-username.github.io/affirm-app)**
+**[Try it live →](https://your-username.github.io/Aura-app)**
 
 ---
 
@@ -15,7 +15,7 @@
 
 | Feature | Description |
 |--------|-------------|
-| 🃏 **Swipeable Cards** | Full-screen affirmation cards with swipe gestures — right to save, left to skip |
+| 🃏 **Swipeable Cards** | Full-screen Auraation cards with swipe gestures — right to save, left to skip |
 | 🎯 **Personalization** | Choose your focus categories on first launch; app filters content for you |
 | ❤️ **Favorites** | Save any card with a tap or swipe, view your collection anytime |
 | 🔥 **Streak Tracker** | Daily streak counter with 7-day calendar view |
@@ -29,7 +29,7 @@
 
 Built around a **"Lotus Garden"** color palette — deep midnight greens, moss, warm beige, and dusty rose. Inspired by organic wellness aesthetics, not generic purple gradients.
 
-- **Typography:** DM Serif Display (affirmations) + DM Sans (UI)
+- **Typography:** DM Serif Display (Affirmations) + DM Sans (UI)
 - **Style:** Glassmorphism, radial gradients, smooth spring animations
 - **UX:** Touch-first, haptic feedback, micro-interactions on every action
 
@@ -38,7 +38,7 @@ Built around a **"Lotus Garden"** color palette — deep midnight greens, moss, 
 ## 🗂 Project Structure
 
 ```
-affirm-app/
+Aura-app/
 ├── index.html          ← App shell (single page)
 ├── manifest.json       ← PWA config
 ├── sw.js               ← Service worker (offline)
@@ -48,7 +48,7 @@ affirm-app/
 │   ├── panels.css      ← Favorites & settings panels
 │   └── onboarding.css  ← First-run screen
 ├── js/
-│   ├── data.js         ← 90 affirmations across 6 categories
+│   ├── data.js         ← 90 Affirmations across 6 categories
 │   ├── state.js        ← localStorage layer
 │   ├── cards.js        ← Swipe logic and card rendering
 │   ├── streak.js       ← Streak calculation
@@ -77,19 +77,19 @@ Then visit `http://localhost:8080`
 ### Option 3 — Deploy to GitHub Pages
 1. Push this folder to a GitHub repo
 2. Go to **Settings → Pages → Deploy from branch → main → / (root)**
-3. Your app is live at `https://your-username.github.io/affirm-app`
+3. Your app is live at `https://your-username.github.io/Aura-app`
 
 ---
 
 ## 📖 How It Works
 
-**Onboarding:** First-time users pick their focus categories from 6 options. This selection is saved and determines which affirmations appear.
+**Onboarding:** First-time users pick their focus categories from 6 options. This selection is saved and determines which Affirmations appear.
 
 **Cards:** A stack of 3 cards is shown at all times. The top card is fully interactive — drag it left to move on, right to save it. Cards are shuffled daily so every day feels fresh.
 
 **Streak:** Every time you open the app, today's date is recorded. The streak is calculated as the longest run of consecutive days ending today.
 
-**Favorites:** Saved affirmations are stored in localStorage and viewable anytime from the heart icon in the top bar.
+**Favorites:** Saved Affirmations are stored in localStorage and viewable anytime from the heart icon in the top bar.
 
 **Notifications:** Uses the Web Notifications API. A custom pre-prompt explains why before the browser dialog appears.
 
