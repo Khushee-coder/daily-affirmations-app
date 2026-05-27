@@ -1,27 +1,31 @@
 /* ═══════════════════════════════════════════════
-   AFFIRM — cards.css  (FULL REBUILD)
-   Bigger cards, clean transitions, no overlap
+   AFFIRM — cards.css  (v3)
+   Centered text, visible stack, clean transitions
 ═══════════════════════════════════════════════ */
 
 /* ── Card Stack ── */
 .card-stack {
   position: relative;
   width: 100%;
-  max-width: 420px;
-  height: clamp(440px, 62vh, 560px);
+  max-width: 400px;
+  /* Tall enough to dominate the screen */
+  height: clamp(460px, 66vh, 580px);
   flex-shrink: 0;
+  /* Push stack down slightly so behind-cards peek below */
+  margin-bottom: 8px;
 }
 
 /* ── Base Card ── */
 .card {
   position: absolute;
   inset: 0;
-  border-radius: var(--r-xl);
+  border-radius: 32px;
   overflow: hidden;
   cursor: grab;
   user-select: none;
   touch-action: none;
   will-change: transform, opacity;
+  backface-visibility: hidden;
 }
 
 .card:active { cursor: grabbing; }
@@ -32,126 +36,98 @@
   transform: scale(1) translateY(0px);
   opacity: 1;
   box-shadow:
-    0 32px 80px rgba(0,0,0,0.65),
-    0 8px  24px rgba(138,48,72,0.3),
-    inset 0 1px 0 rgba(242,206,206,0.15);
-  transition: box-shadow 0.3s;
+    0 24px 60px rgba(0,0,0,0.70),
+    0 6px  20px rgba(138,48,72,0.35),
+    inset 0 1px 0 rgba(242,206,206,0.18);
 }
 
 .card--behind-1 {
   z-index: 2;
-  transform: scale(0.94) translateY(18px);
-  opacity: 0.75;
+  transform: scale(0.93) translateY(20px);
+  opacity: 0.80;
   pointer-events: none;
-  transition: transform 0.4s var(--ease-spring), opacity 0.4s;
+  transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1),
+              opacity   0.45s ease;
 }
 
 .card--behind-2 {
   z-index: 1;
-  transform: scale(0.88) translateY(34px);
-  opacity: 0.45;
+  transform: scale(0.86) translateY(38px);
+  opacity: 0.55;
   pointer-events: none;
-  transition: transform 0.4s var(--ease-spring), opacity 0.4s;
-}
-
-/* ── Promote animation (behind cards rise up) ── */
-.card--promote-1 {
-  animation: promote1 0.42s var(--ease-spring) forwards;
-}
-.card--promote-2 {
-  animation: promote2 0.42s var(--ease-spring) forwards;
-}
-
-@keyframes promote1 {
-  from { transform: scale(0.94) translateY(18px); opacity: 0.75; }
-  to   { transform: scale(1)    translateY(0px);  opacity: 1;    }
-}
-
-@keyframes promote2 {
-  from { transform: scale(0.88) translateY(34px); opacity: 0.45; }
-  to   { transform: scale(0.94) translateY(18px); opacity: 0.75; }
-}
-
-/* ── New card enters from behind ── */
-@keyframes newCardIn {
-  from { transform: scale(0.82) translateY(50px); opacity: 0; }
-  to   { transform: scale(0.88) translateY(34px); opacity: 0.45; }
-}
-
-.card--new-behind {
-  animation: newCardIn 0.4s var(--ease-spring) 0.15s both;
+  transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1),
+              opacity   0.45s ease;
 }
 
 /* ── Exit animations ── */
 .card--fly-left {
-  transition: transform 0.42s cubic-bezier(0.4, 0, 0.6, 1),
-              opacity   0.30s ease 0.05s !important;
-  transform: translateX(-110vw) rotate(-22deg) !important;
+  transition: transform 0.40s cubic-bezier(0.55,0,0.8,0.45),
+              opacity   0.28s ease 0.06s !important;
+  transform: translateX(-115vw) rotate(-24deg) !important;
   opacity: 0 !important;
   pointer-events: none;
-  z-index: 4 !important;
+  z-index: 10 !important;
 }
 
 .card--fly-right {
-  transition: transform 0.42s cubic-bezier(0.4, 0, 0.6, 1),
-              opacity   0.30s ease 0.05s !important;
-  transform: translateX(110vw) rotate(22deg) !important;
+  transition: transform 0.40s cubic-bezier(0.55,0,0.8,0.45),
+              opacity   0.28s ease 0.06s !important;
+  transform: translateX(115vw) rotate(24deg) !important;
   opacity: 0 !important;
   pointer-events: none;
-  z-index: 4 !important;
+  z-index: 10 !important;
 }
 
-/* ── Card gradients per category ── */
-/* All use the new palette richly */
+/* ── Card gradients ── */
 .card[data-category="confidence"] {
   background:
-    radial-gradient(ellipse 70% 55% at 25% 20%, rgba(138,48,72,0.80)  0%, transparent 60%),
-    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(111,107,70,0.50) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 60% 10%, rgba(191,210,66,0.15) 0%, transparent 50%),
-    linear-gradient(160deg, #1f0a10 0%, #2e1020 55%, #1a160a 100%);
+    radial-gradient(ellipse 75% 55% at 30% 25%, rgba(138,48,72,0.85)  0%, transparent 58%),
+    radial-gradient(ellipse 55% 55% at 78% 78%, rgba(111,107,70,0.55) 0%, transparent 58%),
+    radial-gradient(ellipse 45% 35% at 65% 8%,  rgba(191,210,66,0.14) 0%, transparent 50%),
+    linear-gradient(165deg, #200a12 0%, #2e0f1e 55%, #1c180a 100%);
 }
 
 .card[data-category="gratitude"] {
   background:
-    radial-gradient(ellipse 65% 55% at 20% 25%, rgba(191,210,66,0.35) 0%, transparent 60%),
-    radial-gradient(ellipse 55% 60% at 80% 75%, rgba(138,48,72,0.50)  0%, transparent 60%),
-    radial-gradient(ellipse 45% 40% at 55% 5%,  rgba(201,123,136,0.20)0%, transparent 50%),
-    linear-gradient(155deg, #0f1a05 0%, #1a2a08 50%, #1f0a10 100%);
+    radial-gradient(ellipse 65% 55% at 22% 28%, rgba(191,210,66,0.38) 0%, transparent 58%),
+    radial-gradient(ellipse 55% 60% at 80% 72%, rgba(138,48,72,0.55)  0%, transparent 58%),
+    radial-gradient(ellipse 45% 38% at 55% 5%,  rgba(201,123,136,0.18)0%, transparent 50%),
+    linear-gradient(160deg, #0f1a05 0%, #1c2a08 50%, #200a12 100%);
 }
 
 .card[data-category="love"] {
   background:
-    radial-gradient(ellipse 70% 55% at 30% 20%, rgba(201,123,136,0.75)0%, transparent 60%),
-    radial-gradient(ellipse 60% 65% at 75% 80%, rgba(138,48,72,0.65)  0%, transparent 60%),
-    radial-gradient(ellipse 45% 35% at 15% 75%, rgba(242,206,206,0.12)0%, transparent 50%),
-    linear-gradient(155deg, #25080f 0%, #3d0f1e 50%, #200808 100%);
+    radial-gradient(ellipse 72% 58% at 32% 22%, rgba(201,123,136,0.78)0%, transparent 58%),
+    radial-gradient(ellipse 58% 65% at 74% 78%, rgba(138,48,72,0.70)  0%, transparent 58%),
+    radial-gradient(ellipse 42% 32% at 15% 72%, rgba(242,206,206,0.10)0%, transparent 50%),
+    linear-gradient(160deg, #28080f 0%, #400f1e 52%, #220808 100%);
 }
 
 .card[data-category="health"] {
   background:
-    radial-gradient(ellipse 65% 55% at 20% 20%, rgba(191,210,66,0.40) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 60% at 80% 80%, rgba(111,107,70,0.55) 0%, transparent 60%),
-    radial-gradient(ellipse 50% 40% at 60% 5%,  rgba(138,48,72,0.20)  0%, transparent 50%),
-    linear-gradient(160deg, #0d1a05 0%, #1a200a 50%, #1f0a10 100%);
+    radial-gradient(ellipse 65% 55% at 22% 22%, rgba(191,210,66,0.42) 0%, transparent 58%),
+    radial-gradient(ellipse 58% 60% at 80% 78%, rgba(111,107,70,0.58) 0%, transparent 58%),
+    radial-gradient(ellipse 48% 38% at 62% 5%,  rgba(138,48,72,0.22)  0%, transparent 50%),
+    linear-gradient(165deg, #0e1a05 0%, #1c220a 50%, #200a12 100%);
 }
 
 .card[data-category="calm"] {
   background:
-    radial-gradient(ellipse 65% 55% at 25% 25%, rgba(138,48,72,0.50)  0%, transparent 60%),
-    radial-gradient(ellipse 55% 65% at 78% 75%, rgba(201,123,136,0.40)0%, transparent 60%),
-    radial-gradient(ellipse 45% 35% at 60% 10%, rgba(111,107,70,0.30) 0%, transparent 50%),
-    linear-gradient(155deg, #150812 0%, #220d18 55%, #0e0e0a 100%);
+    radial-gradient(ellipse 65% 55% at 28% 28%, rgba(138,48,72,0.55)  0%, transparent 58%),
+    radial-gradient(ellipse 55% 65% at 76% 72%, rgba(201,123,136,0.42)0%, transparent 58%),
+    radial-gradient(ellipse 42% 32% at 62% 8%,  rgba(111,107,70,0.28) 0%, transparent 50%),
+    linear-gradient(160deg, #180812 0%, #25101c 55%, #0e0e0a 100%);
 }
 
 .card[data-category="success"] {
   background:
-    radial-gradient(ellipse 65% 55% at 20% 22%, rgba(191,210,66,0.30) 0%, transparent 60%),
-    radial-gradient(ellipse 60% 60% at 78% 78%, rgba(138,48,72,0.55)  0%, transparent 60%),
-    radial-gradient(ellipse 45% 40% at 55% 8%,  rgba(201,123,136,0.20)0%, transparent 50%),
-    linear-gradient(155deg, #1a1205 0%, #2a1a08 50%, #1f0a10 100%);
+    radial-gradient(ellipse 65% 55% at 22% 25%, rgba(191,210,66,0.32) 0%, transparent 58%),
+    radial-gradient(ellipse 60% 60% at 78% 75%, rgba(138,48,72,0.58)  0%, transparent 58%),
+    radial-gradient(ellipse 42% 38% at 58% 6%,  rgba(201,123,136,0.20)0%, transparent 50%),
+    linear-gradient(160deg, #1c1205 0%, #2e1a08 50%, #200a12 100%);
 }
 
-/* ── Card Inner ── */
+/* ── Card Inner — text perfectly centered ── */
 .card-inner {
   position: relative;
   height: 100%;
@@ -159,69 +135,70 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 48px 36px 40px;
+  padding: 70px 36px 50px;
   text-align: center;
 }
 
-/* Top shimmer */
+/* Top shimmer line */
 .card-inner::after {
   content: '';
   position: absolute;
-  top: 0; left: 10%; right: 10%;
+  top: 0; left: 12%; right: 12%;
   height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(242,206,206,0.30), transparent);
+  background: linear-gradient(90deg, transparent, rgba(242,206,206,0.28), transparent);
 }
 
 /* ── Category label ── */
 .card-category {
   position: absolute;
-  top: 26px;
+  top: 28px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 3.5px;
   text-transform: uppercase;
-  color: rgba(242,206,206,0.45);
+  color: rgba(242,206,206,0.40);
   white-space: nowrap;
 }
 
-/* ── Ornament ── */
+/* ── Ornament — smaller so it doesn't push text down ── */
 .card-ornament {
-  font-size: 20px;
-  color: rgba(242,206,206,0.35);
-  margin-bottom: 28px;
+  font-size: 16px;
+  color: rgba(242,206,206,0.28);
+  margin-bottom: 20px;
   line-height: 1;
+  flex-shrink: 0;
 }
 
-/* ── Quote ── */
+/* ── Quote — the hero element ── */
 .card-quote {
   font-family: 'DM Serif Display', serif;
   font-style: italic;
-  font-size: clamp(20px, 4.8vw, 27px);
-  line-height: 1.50;
-  color: var(--valerie);
-  text-shadow: 0 2px 24px rgba(0,0,0,0.5);
+  font-size: clamp(22px, 5.2vw, 28px);
+  line-height: 1.52;
+  color: #F2CECE;
+  text-shadow: 0 2px 28px rgba(0,0,0,0.55);
   letter-spacing: -0.2px;
-  max-width: 320px;
+  max-width: 300px;
 }
 
 /* ── Card number ── */
 .card-num {
   position: absolute;
-  bottom: 22px; right: 26px;
+  bottom: 22px; right: 24px;
   font-size: 11px;
-  color: rgba(242,206,206,0.28);
+  color: rgba(242,206,206,0.25);
   letter-spacing: 0.5px;
 }
 
-/* ── Drag direction badges ── */
+/* ── Drag badges ── */
 .card-like-badge,
 .card-skip-badge {
   position: absolute;
-  top: 40px;
+  top: 44px;
   padding: 5px 14px;
-  border-radius: var(--r-full);
+  border-radius: 999px;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 2px;
@@ -232,18 +209,18 @@
 }
 
 .card-like-badge {
-  left: 22px;
-  background: rgba(191,210,66,0.20);
-  border: 2px solid rgba(191,210,66,0.70);
-  color: var(--primrose);
+  left: 20px;
+  background: rgba(191,210,66,0.18);
+  border: 2px solid rgba(191,210,66,0.65);
+  color: #BFD242;
   transform: rotate(-10deg);
 }
 
 .card-skip-badge {
-  right: 22px;
-  background: rgba(201,123,136,0.18);
-  border: 2px solid rgba(201,123,136,0.60);
-  color: var(--dolphin);
+  right: 20px;
+  background: rgba(201,123,136,0.16);
+  border: 2px solid rgba(201,123,136,0.55);
+  color: #C97B88;
   transform: rotate(10deg);
 }
 
@@ -255,24 +232,29 @@
   align-items: center;
   justify-content: center;
   gap: 14px;
-  background: var(--surface);
-  border-radius: var(--r-xl);
-  border: 1px solid var(--border-2);
+  background: rgba(138,48,72,0.12);
+  border-radius: 32px;
+  border: 1px solid rgba(242,206,206,0.12);
 }
 
-.card-empty-icon { font-size: 38px; opacity: 0.5; }
-.card-empty-text { font-size: 14px; color: var(--text-secondary); text-align: center; line-height: 1.6; }
+.card-empty-icon { font-size: 36px; opacity: 0.5; }
+.card-empty-text {
+  font-size: 14px;
+  color: rgba(242,206,206,0.6);
+  text-align: center;
+  line-height: 1.6;
+}
 
 .card-empty-btn {
   padding: 10px 22px;
-  border-radius: var(--r-full);
-  background: var(--surface-2);
-  border: 1px solid var(--border-2);
-  color: var(--text-primary);
+  border-radius: 999px;
+  background: rgba(138,48,72,0.25);
+  border: 1px solid rgba(242,206,206,0.18);
+  color: #F2CECE;
   font-size: 13px;
   font-weight: 500;
   cursor: pointer;
-  transition: transform 0.2s var(--ease-spring);
+  transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
 }
 
 .card-empty-btn:active { transform: scale(0.94); }

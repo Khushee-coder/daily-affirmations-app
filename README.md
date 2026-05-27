@@ -7,7 +7,7 @@
 
 ## 📱 Live Demo
 
-**[Try it live →](https://your-username.github.io/Aura-app)**
+**[Try it live →](https://Khushee-coder.github.io/daily-affirmations-app)**
 
 ---
 
